@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B4DB1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>हिसाब</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap">
+<style>
+  /* Layout: full-width colored top band with the balance, narrow single column below (max 560px), views swap in place. */
+  :root {
+    --bg: #F2F5FA; --surface: #FFFFFF; --fg: #111B2E; --muted: #58647A; --line: #DAE0EA;
+    --accent: #1B4DB1; --accent-fg: #FFFFFF; --accent-soft: #E4ECFB;
+    --in: #0C7556; --in-bg: #DCF2E8; --out: #B2382A; --out-bg: #FBE3DE;
+    --font: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D131F; --surface: #151D2C; --fg: #E8EDF6; --muted: #98A3B8; --line: #26314A;
+      --accent: #86AAFF; --accent-fg: #0D131F; --accent-soft: #1C2A4A;
+      --in: #5CD3A3; --in-bg: #12332A; --out: #FF9D8D; --out-bg: #3A1C18;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0D131F; --surface: #151D2C; --fg: #E8EDF6; --muted: #98A3B8; --line: #26314A;
+    --accent: #86AAFF; --accent-fg: #0D131F; --accent-soft: #1C2A4A;
+    --in: #5CD3A3; --in-bg: #12332A; --out: #FF9D8D; --out-bg: #3A1C18;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5; padding-block: 0 48px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { background: var(--accent); color: var(--accent-fg);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 26px; }
+  .wrap { width: 100%; max-width: 560px; margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .brand { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; }
+  .brand .back { background: none; border: 0; color: inherit; padding: 6px 10px 6px 0; font-weight: 600; }
+  .hero-label { margin-top: 10px; opacity: .85; font-size: .95rem; }
+  .hero-amt { font-size: 2.6rem; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+  .hero-sub { opacity: .85; font-size: .92rem; min-height: 1.4em; }
+
+  .tabs { display: flex; gap: 6px; margin-top: 16px; background: var(--accent-soft); padding: 4px; border-radius: 12px; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 10px 8px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+  .view { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .form { display: flex; flex-direction: column; gap: 12px; }
+  .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .f > span { font-size: .85rem; color: var(--muted); font-weight: 600; }
+  .f input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 380px) { .row2 { grid-template-columns: 1fr; } }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { text-align: center; padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; cursor: pointer; background: var(--bg); color: var(--muted); }
+  .seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .seg input[value="in"]:checked + label, .seg input[value="got"]:checked + label { background: var(--in-bg); color: var(--in); border-color: var(--in); }
+  .seg input[value="out"]:checked + label, .seg input[value="gave"]:checked + label { background: var(--out-bg); color: var(--out); border-color: var(--out); }
+
+  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 11px 16px; font-weight: 600; }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .btn.small { padding: 6px 10px; font-size: .85rem; }
+  .linkbtn { background: none; border: 0; color: var(--muted); padding: 6px 4px; font-size: .85rem; }
+  .linkbtn[data-armed] { color: var(--out); font-weight: 700; }
+
+  .month { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .month button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 1.1rem; }
+  .month .label { font-weight: 700; text-align: center; flex: 1; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat { border-radius: 12px; padding: 10px; min-width: 0; }
+  .stat small { display: block; color: inherit; opacity: .85; font-size: .8rem; }
+  .stat b { display: block; font-size: 1.02rem; overflow-wrap: anywhere; }
+  .stat.in { background: var(--in-bg); color: var(--in); }
+  .stat.out { background: var(--out-bg); color: var(--out); }
+  .stat.net { background: var(--accent-soft); color: var(--accent); }
+
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .list li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .list li:first-child { border-top: 0; }
+  .grow { flex: 1; min-width: 0; }
+  .t { font-weight: 600; overflow-wrap: anywhere; }
+  .s { color: var(--muted); font-size: .85rem; }
+  .amt { font-weight: 700; white-space: nowrap; text-align: right; }
+  .amt.in { color: var(--in); } .amt.out { color: var(--out); }
+  .rowbtn { all: unset; display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; cursor: pointer; }
+  .rowbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  li.btnrow { padding: 0; }
+  .pill { display: inline-block; font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
+  .pill.out { background: var(--out-bg); color: var(--out); }
+  .pill.in { background: var(--in-bg); color: var(--in); }
+  .pill.adv { background: var(--accent-soft); color: var(--accent); }
+  .empty { color: var(--muted); padding: 6px 0 2px; }
+  .empty b { color: var(--fg); display: block; }
+  .note { color: var(--muted); font-size: .82rem; text-align: center; padding-top: 4px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; max-width: calc(100% - 32px); z-index: 20; }
+  @media (prefers-reduced-motion: no-preference) { .tabs button, .btn, .seg label { transition: background .15s, color .15s; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <div class="brand"><span id="brandTitle">हिसाब</span></div>
+    <div class="hero-label" id="heroLabel"></div>
+    <div class="hero-amt num" id="heroAmt">रु 0</div>
+    <div class="hero-sub" id="heroSub"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" id="tabs" role="tablist">
+    <button role="tab" id="tab-khata" data-act="tab" data-tab="khata" aria-selected="true">आम्दानी / खर्च</button>
+    <button role="tab" id="tab-udharo" data-act="tab" data-tab="udharo" aria-selected="false">उधारो खाता</button>
+  </div>
+
+  <!-- आम्दानी / खर्च -->
+  <section class="view" id="view-khata">
+    <form class="card form" id="txForm" autocomplete="off">
+      <div class="seg" role="radiogroup" aria-label="प्रकार">
+        <input type="radio" name="txType" id="t-in" value="in" checked><label for="t-in">+ आम्दानी</label>
+        <input type="radio" name="txType" id="t-out" value="out"><label for="t-out">− खर्च</label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>रकम (रु)</span><input id="txAmt" inputmode="decimal" required placeholder="जस्तै: 500"></label>
+        <label class="f"><span>मिति</span><input id="txDate" type="date" required></label>
+      </div>
+      <label class="f"><span>विवरण</span><input id="txNote" placeholder="जस्तै: तरकारी, तलब, कोठा भाडा"></label>
+      <button class="btn primary" type="submit">थप्नुहोस्</button>
+    </form>
+
+    <div class="card">
+      <div class="month">
+        <button data-act="month" data-d="-1" aria-label="अघिल्लो महिना">‹</button>
+        <div class="label" id="monthLabel"></div>
+        <button data-act="month" data-d="1" aria-label="अर्को महिना">›</button>
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat in"><small>आम्दानी</small><b class="num" id="stIn"></b></div>
+        <div class="stat out"><small>खर्च</small><b class="num" id="stOut"></b></div>
+        <div class="stat net"><small>बचत</small><b class="num" id="stNet"></b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>यो महिनाको विवरण</h2>
+      <ul class="list" id="txList"></ul>
+    </div>
+  </section>
+
+  <!-- उधारो खाता -->
+  <section class="view" id="view-udharo" hidden>
+    <form class="card form" id="custForm" autocomplete="off">
+      <label class="f"><span>ग्राहकको नाम</span><input id="cName" required placeholder="जस्तै: रामबहादुर"></label>
+      <label class="f"><span>फोन (ऐच्छिक)</span><input id="cPhone" inputmode="tel" placeholder="98XXXXXXXX"></label>
+      <button class="btn primary" type="submit">ग्राहक थप्नुहोस्</button>
+    </form>
+    <div class="card">
+      <h2>ग्राहकहरू</h2>
+      <ul class="list" id="custList"></ul>
+    </div>
+  </section>
+
+  <!-- ग्राहक विवरण -->
+  <section class="view" id="view-cust" hidden>
+    <form class="card form" id="ledForm" autocomplete="off">
+      <div class="seg" role="radiogroup" aria-label="प्रकार">
+        <input type="radio" name="ledDir" id="l-gave" value="gave" checked><label for="l-gave">उधारो दिएँ</label>
+        <input type="radio" name="ledDir" id="l-got" value="got"><label for="l-got">पैसा पाएँ</label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>रकम (रु)</span><input id="ledAmt" inputmode="decimal" required placeholder="जस्तै: 1200"></label>
+        <label class="f"><span>मिति</span><input id="ledDate" type="date" required></label>
+      </div>
+      <label class="f"><span>विवरण</span><input id="ledNote" placeholder="जस्तै: चामल, दाल, तेल"></label>
+      <button class="btn primary" type="submit">थप्नुहोस्</button>
+    </form>
+    <div class="card">
+      <div class="section-head"><h2>लेनदेन</h2><button class="linkbtn" id="delCust" data-act="del-cust">ग्राहक हटाउनुहोस्</button></div>
+      <ul class="list" id="ledList"></ul>
+    </div>
+  </section>
+
+  <p class="note" id="storeNote"></p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var dev = function (s) { return String(s).replace(/[०-९]/g, function (d) { return '०१२३४५६७८९'.indexOf(d); }); };
+  var num = function (v) { var n = parseFloat(dev(v).replace(/[, ]/g, '')); return isFinite(n) ? n : NaN; };
+  var fmt = function (n) { return 'रु ' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var today = function () { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var LOC = 'ne-NP-u-nu-latn';
+  function dlabel(iso, opts, fallback) {
+    var d = new Date(iso + (iso.length === 7 ? '-01' : '') + 'T00:00:00');
+    try { return d.toLocaleDateString(LOC, opts); } catch (e) { return d.toLocaleDateString('en-GB', opts); }
+  }
+
+  var items = [], loading = true, mode = 'local', col = null;
+  var tab = 'khata', ym = today().slice(0, 7), cid = null;
+  var LSKEY = 'hisab-v1';
+
+  function saveLocal() { try { localStorage.setItem(LSKEY, JSON.stringify(items)); } catch (e) {} }
+  function loadLocal() { try { var v = JSON.parse(localStorage.getItem(LSKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  async function addItem(obj) {
+    obj.ts = Date.now();
+    try {
+      if (mode === 'db') { await col.add(obj); }
+      else { items.push(Object.assign({ id: 'l' + obj.ts + Math.random().toString(36).slice(2, 6) }, obj)); saveLocal(); render(); }
+      return true;
+    } catch (e) { toast('सेभ हुन सकेन। फेरि प्रयास गर्नुहोस्।'); return false; }
+  }
+  async function delItem(id) {
+    try {
+      if (mode === 'db') { await col.doc(id).delete(); }
+      else { items = items.filter(function (x) { return x.id !== id; }); saveLocal(); render(); }
+    } catch (e) { toast('हटाउन सकिएन।'); }
+  }
+
+  function init() {
+    items = loadLocal(); loading = false; render();
+  }
+
+  function balanceOf(id) {
+    return items.reduce(function (s, x) {
+      if (x.kind !== 'led' || x.cid !== id) return s;
+      return s + (x.dir === 'gave' ? x.amount : -x.amount);
+    }, 0);
+  }
+  function byDate(a, b) { return (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0); }
+
+  function renderHero() {
+    var label = '', amt = 0, sub = '', title = 'हिसाब', back = false;
+    if (tab === 'khata') {
+      var inn = 0, out = 0;
+      items.forEach(function (x) { if (x.kind === 'tx') { if (x.type === 'in') inn += x.amount; else out += x.amount; } });
+      label = 'कुल बाँकी'; amt = inn - out; sub = 'सबै आम्दानी − सबै खर्च';
+    } else if (cid) {
+      var c = items.find(function (x) { return x.id === cid; });
+      var b = balanceOf(cid);
+      title = c ? c.name : ''; back = true;
+      label = b < 0 ? 'अग्रिम तिरेको' : 'पाउनुपर्ने'; amt = Math.abs(b); sub = c && c.phone ? c.phone : '';
+    } else {
+      var owed = 0, n = 0;
+      items.forEach(function (x) { if (x.kind === 'cust') { n++; var b2 = balanceOf(x.id); if (b2 > 0) owed += b2; } });
+      label = 'कुल पाउनुपर्ने'; amt = owed; sub = n + ' ग्राहक';
+    }
+    $('#brandTitle').innerHTML = back ? '<button class="back" data-act="back">← फर्कनुहोस्</button><span>' + esc(title) + '</span>' : esc(title);
+    $('.brand').style.justifyContent = back ? 'space-between' : 'flex-start';
+    $('#heroLabel').textContent = label;
+    $('#heroAmt').textContent = (amt < 0 ? '− ' : '') + fmt(Math.abs(amt));
+    $('#heroSub').textContent = sub;
+  }
+
+  function renderKhata() {
+    var parts = ym.split('-');
+    $('#monthLabel').textContent = dlabel(ym, { month: 'long', year: 'numeric' });
+    var rows = items.filter(function (x) { return x.kind === 'tx' && (x.date || '').slice(0, 7) === ym; }).sort(byDate);
+    var inn = 0, out = 0;
+    rows.forEach(function (x) { if (x.type === 'in') inn += x.amount; else out += x.amount; });
+    $('#stIn').textContent = fmt(inn); $('#stOut').textContent = fmt(out); $('#stNet').textContent = (inn - out < 0 ? '− ' : '') + fmt(Math.abs(inn - out));
+    $('#txList').innerHTML = rows.length ? rows.map(function (x) {
+      var isIn = x.type === 'in';
+      return '<li><div class="grow"><div class="t">' + esc(x.note || (isIn ? 'आम्दानी' : 'खर्च')) + '</div><div class="s">' + esc(dlabel(x.date, { day: 'numeric', month: 'short' })) + '</div></div>' +
+        '<div class="amt num ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+ ' : '− ') + fmt(x.amount) + '</div>' +
+        '<button class="linkbtn" data-act="del" data-id="' + esc(x.id) + '">हटाउनुहोस्</button></li>';
+    }).join('') : '<li class="empty"><div><b>' + (loading ? 'लोड हुँदै…' : 'यो महिना केही लेखिएको छैन') + '</b>' + (loading ? '' : 'माथिको फारमबाट पहिलो आम्दानी वा खर्च थप्नुहोस्।') + '</div></li>';
+  }
+
+  function renderUdharo() {
+    var custs = items.filter(function (x) { return x.kind === 'cust'; }).map(function (c) { return { c: c, b: balanceOf(c.id) }; });
+    custs.sort(function (a, b) { return b.b - a.b || a.c.name.localeCompare(b.c.name); });
+    $('#custList').innerHTML = custs.length ? custs.map(function (r) {
+      var pill = r.b > 0 ? '<span class="pill out">पाउनुपर्ने</span>' : r.b < 0 ? '<span class="pill adv">अग्रिम</span>' : '<span class="pill in">चुक्ता</span>';
+      return '<li class="btnrow"><button class="rowbtn" data-act="open" data-id="' + esc(r.c.id) + '"><div class="grow"><div class="t">' + esc(r.c.name) + '</div><div class="s">' + esc(r.c.phone || '') + '</div></div>' +
+        '<div style="text-align:right"><div class="amt num ' + (r.b > 0 ? 'out' : 'in') + '">' + fmt(Math.abs(r.b)) + '</div>' + pill + '</div></button></li>';
+    }).join('') : '<li class="empty"><div><b>' + (loading ? 'लोड हुँदै…' : 'अहिलेसम्म कुनै ग्राहक छैन') + '</b>' + (loading ? '' : 'माथि नाम लेखेर पहिलो ग्राहक थप्नुहोस्।') + '</div></li>';
+  }
+
+  function renderCust() {
+    var rows = items.filter(function (x) { return x.kind === 'led' && x.cid === cid; }).sort(byDate);
+    $('#ledList').innerHTML = rows.length ? rows.map(function (x) {
+      var gave = x.dir === 'gave';
+      return '<li><div class="grow"><div class="t">' + esc(x.note || (gave ? 'उधारो दिएँ' : 'पैसा पाएँ')) + '</div><div class="s">' + esc(dlabel(x.date, { day: 'numeric', month: 'short' })) + ' · ' + (gave ? 'उधारो' : 'भुक्तानी') + '</div></div>' +
+        '<div class="amt num ' + (gave ? 'out' : 'in') + '">' + (gave ? '+ ' : '− ') + fmt(x.amount) + '</div>' +
+        '<button class="linkbtn" data-act="del" data-id="' + esc(x.id) + '">हटाउनुहोस्</button></li>';
+    }).join('') : '<li class="empty"><div><b>अहिलेसम्म लेनदेन छैन</b>माथिबाट उधारो वा भुक्तानी थप्नुहोस्।</div></li>';
+  }
+
+  function render() {
+    if (cid && !items.some(function (x) { return x.id === cid; }) && !loading) cid = null;
+    var inCust = tab === 'udharo' && cid;
+    $('#view-khata').hidden = tab !== 'khata';
+    $('#view-udharo').hidden = !(tab === 'udharo' && !cid);
+    $('#view-cust').hidden = !inCust;
+    $('#tabs').hidden = !!inCust;
+    $('#tab-khata').setAttribute('aria-selected', tab === 'khata');
+    $('#tab-udharo').setAttribute('aria-selected', tab === 'udharo');
+    renderHero();
+    if (tab === 'khata') renderKhata(); else if (cid) renderCust(); else renderUdharo();
+    if (!$('#storeNote').textContent || mode) {
+      $('#storeNote').textContent = mode === 'db' ? 'तपाईंको हिसाब तपाईंको खातामा सुरक्षित छ, अरूले देख्दैनन्।' : 'यो हिसाब यही फोनमा मात्र सेभ हुन्छ।';
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var act = el.dataset.act;
+    if (act === 'tab') { tab = el.dataset.tab; cid = null; render(); }
+    else if (act === 'month') {
+      var p = ym.split('-').map(Number), d = new Date(p[0], p[1] - 1 + Number(el.dataset.d), 1);
+      ym = d.getFullYear() + '-' + pad(d.getMonth() + 1); render();
+    }
+    else if (act === 'open') { cid = el.dataset.id; render(); window.scrollTo(0, 0); }
+    else if (act === 'back') { cid = null; render(); }
+    else if (act === 'del' || act === 'del-cust') {
+      if (!el.hasAttribute('data-armed')) {
+        el.setAttribute('data-armed', ''); el.dataset.label = el.textContent; el.textContent = 'पक्का हटाउने?';
+        setTimeout(function () { if (el.isConnected && el.hasAttribute('data-armed')) { el.removeAttribute('data-armed'); el.textContent = el.dataset.label; } }, 3000);
+        return;
+      }
+      if (act === 'del') { delItem(el.dataset.id); }
+      else {
+        var id = cid; cid = null;
+        Promise.all(items.filter(function (x) { return x.kind === 'led' && x.cid === id; }).map(function (x) { return delItem(x.id); }))
+          .then(function () { return delItem(id); }).then(function () { render(); });
+      }
+    }
+  });
+
+  $('#txForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var amt = num($('#txAmt').value);
+    if (!(amt > 0)) { toast('सही रकम लेख्नुहोस्।'); return; }
+    var date = $('#txDate').value || today();
+    var type = document.querySelector('input[name="txType"]:checked').value;
+    var ok = await addItem({ kind: 'tx', type: type, amount: amt, note: $('#txNote').value.trim(), date: date });
+    if (ok) { $('#txAmt').value = ''; $('#txNote').value = ''; ym = date.slice(0, 7); render(); toast('थपियो'); $('#txAmt').focus(); }
+  });
+
+  $('#custForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('#cName').value.trim(); if (!name) return;
+    var ok = await addItem({ kind: 'cust', name: name, phone: $('#cPhone').value.trim() });
+    if (ok) { $('#cName').value = ''; $('#cPhone').value = ''; toast('ग्राहक थपियो'); }
+  });
+
+  $('#ledForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var amt = num($('#ledAmt').value);
+    if (!(amt > 0)) { toast('सही रकम लेख्नुहोस्।'); return; }
+    var dir = document.querySelector('input[name="ledDir"]:checked').value;
+    var ok = await addItem({ kind: 'led', cid: cid, dir: dir, amount: amt, note: $('#ledNote').value.trim(), date: $('#ledDate').value || today() });
+    if (ok) { $('#ledAmt').value = ''; $('#ledNote').value = ''; toast('थपियो'); $('#ledAmt').focus(); }
+  });
+
+  $('#txDate').value = today(); $('#ledDate').value = today();
+  render();
+  init();
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+})();
+</script>
+</body>
+</html>
